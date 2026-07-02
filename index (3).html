@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cattery Pen Planner</title>
+<style>
+  :root{
+    --ink:#2b2420;
+    --paper:#f6f1e7;
+    --paper-2:#efe7d8;
+    --line:#d9cdb4;
+    --moss:#5c6b4f;
+    --moss-dark:#3f4a37;
+    --rust:#b5562f;
+    --gold:#c79a3d;
+    --ok:#5c6b4f;
+    --clash:#a8392a;
+    --mono: "Segoe UI", Verdana, Arial, Helvetica, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family: "Segoe UI", Verdana, Arial, Helvetica, sans-serif;
+    font-size:18px;
+    font-weight:600;
+    line-height:1.55;
+  }
+  header{
+    padding:28px 32px 18px;
+    border-bottom:3px solid var(--ink);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  header h1{
+    margin:0;
+    font-size:36px;
+    letter-spacing:0.5px;
+    font-weight:800;
+    font-variant: small-caps;
+  }
+  header .sub{
+    font-family:var(--mono);
+    font-size:15px;
+    color:#4a443a;
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+  .layout{
+    display:grid;
+    grid-template-columns: 420px 1fr;
+    gap:0;
+    min-height:calc(100vh - 90px);
+  }
+  .panel{
+    padding:24px;
+    border-right:3px solid var(--ink);
+    background:var(--paper-2);
+  }
+  .panel h2{
+    font-size:17px;
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    font-family:var(--mono);
+    margin:0 0 14px;
+    color:var(--moss-dark);
+  }
+  label{
+    display:block;
+    font-size:15px;
+    text-transform:uppercase;
+    letter-spacing:0.8px;
+    font-family:var(--mono);
+    margin:16px 0 6px;
+    color:#3f3a30;
+    font-weight:bold;
+  }
+  input[type=text], input[type=date], input[type=number], select{
+    width:100%;
+    padding:12px 12px;
+    border:2px solid var(--ink);
+    background:#fffdf8;
+    font-family: "Segoe UI", Verdana, Arial, Helvetica, sans-serif;
+    font-weight:600;
+    font-size:18px;
+    color:var(--ink);
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  button{
+    font-family:var(--mono);
+    text-transform:uppercase;
+    letter-spacing:1px;
+    font-size:16px;
+    font-weight:bold;
+    border:2px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    padding:14px 16px;
+    cursor:pointer;
+  }
+  button:hover{ background:var(--moss-dark); }
+  button.secondary{
+    background:transparent;
+    color:var(--ink);
+  }
+  button.secondary:hover{ background:var(--line); }
+  .actions{display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;}
+  .actions button{flex:1;}
+  #addError{
+    color:var(--clash);
+    font-family:var(--mono);
+    font-size:15px;
+    font-weight:bold;
+    margin-top:10px;
+    min-height:14px;
+  }
+  .booking-list{margin-top:28px;}
+  .booking-card{
+    border:2px solid var(--ink);
+    background:#fffdf8;
+    padding:14px 16px;
+    margin-bottom:12px;
+    position:relative;
+  }
+  .booking-card .top{
+    display:flex;
+    justify-content:space-between;
+    font-family:var(--mono);
+    font-size:16px;
+    font-weight:bold;
+  }
+  .booking-card .dates{
+    font-size:15px;
+    color:#3f3a30;
+    margin-top:5px;
+  }
+  .booking-card .status{
+    margin-top:8px;
+    font-family:var(--mono);
+    font-size:14px;
+    font-weight:bold;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+  }
+  .status.placed{color:var(--ok);}
+  .status.unplaced{color:var(--clash);}
+  .booking-card .del{
+    position:absolute;
+    top:10px;
+    right:12px;
+    cursor:pointer;
+    font-family:var(--mono);
+    font-size:22px;
+    line-height:1;
+    color:#766b56;
+    border:none;
+    background:none;
+    padding:4px;
+  }
+  .booking-card .del:hover{color:var(--clash);}
+  .swatch{
+    display:inline-block;
+    width:13px;height:13px;
+    margin-right:8px;
+    border:1.5px solid var(--ink);
+    vertical-align:middle;
+  }
+  .main{
+    padding:24px 32px;
+    overflow-x:auto;
+  }
+  .summary-bar{
+    display:flex;
+    gap:18px;
+    font-family:var(--mono);
+    font-size:15px;
+    font-weight:bold;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  .summary-bar .chip{
+    border:2px solid var(--ink);
+    padding:9px 14px;
+    background:#fffdf8;
+  }
+  .summary-bar .chip.clash{ border-color:var(--clash); color:var(--clash); }
+  .pen-section h2{
+    font-size:17px;
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    font-family:var(--mono);
+    color:var(--moss-dark);
+    border-bottom:2px solid var(--ink);
+    padding-bottom:6px;
+    margin:30px 0 14px;
+  }
+  .pen-grid{
+    display:grid;
+    grid-template-columns: 110px 1fr;
+    gap:8px 14px;
+  }
+  .pen-label{
+    font-family:var(--mono);
+    font-size:16px;
+    font-weight:bold;
+    padding-top:8px;
+    color:#3f3a30;
+  }
+  .pen-track{
+    position:relative;
+    height:40px;
+    background: repeating-linear-gradient(
+      to right, #fffdf8 0, #fffdf8 calc(100%/var(--days) - 0.1px), var(--line) calc(100%/var(--days)), var(--line) calc(100%/var(--days) + 0.1px)
+    );
+    border:1.5px solid var(--line);
+  }
+  .seg{
+    position:absolute;
+    top:4px;
+    bottom:4px;
+    border:1.5px solid var(--ink);
+    font-family:var(--mono);
+    font-size:13px;
+    font-weight:bold;
+    color:#fffdf8;
+    display:flex;
+    align-items:center;
+    padding:0 8px;
+    overflow:hidden;
+    white-space:nowrap;
+    border-radius:2px;
+  }
+  .seg-future{
+    color:var(--ink);
+    text-shadow:0 0 3px #fffdf8, 0 0 3px #fffdf8;
+  }
+  .legend-note{
+    font-family:var(--mono);
+    font-size:14px;
+    color:#3f3a30;
+    margin-bottom:14px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .legend-hash{
+    display:inline-block;
+    width:22px;
+    height:14px;
+    border:1.5px solid var(--ink);
+    background: repeating-linear-gradient(45deg, var(--moss) 0, var(--moss) 4px, #fffdf8 4px, #fffdf8 8px);
+    vertical-align:middle;
+  }
+  .timeline-axis{
+    display:grid;
+    grid-template-columns: 110px 1fr;
+    margin-bottom:8px;
+  }
+  .timeline-axis .axis-track{
+    position:relative;
+    height:20px;
+    font-family:var(--mono);
+    font-size:12px;
+    color:#5e5747;
+  }
+  .axis-mark{
+    position:absolute;
+    top:0;
+    border-left:1.5px solid var(--line);
+    padding-left:4px;
+  }
+  .unplaced-box{
+    border:3px dashed var(--clash);
+    background:#fbeae6;
+    padding:18px 20px;
+    margin-bottom:24px;
+    font-family:var(--mono);
+    font-size:15px;
+  }
+  .unplaced-box h3{
+    margin:0 0 10px;
+    font-size:16px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--clash);
+  }
+  .unplaced-box ul{margin:0;padding-left:20px;}
+  .unplaced-box li{margin-bottom:6px;}
+  .empty-note{
+    font-family:var(--mono);
+    font-size:15px;
+    color:#5e5747;
+    padding:20px 0;
+  }
+  ::placeholder{color:#766b56;}
+
+  .sheet-section{margin-top:38px;}
+  .sheet-section h2{
+    font-size:17px;
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    font-family:var(--mono);
+    color:var(--moss-dark);
+    border-bottom:2px solid var(--ink);
+    padding-bottom:6px;
+    margin:0 0 14px;
+  }
+  .sheet-wrap{
+    overflow:auto;
+    border:2px solid var(--ink);
+    max-width:100%;
+  }
+  table.sheet{
+    border-collapse:collapse;
+    width:100%;
+    font-family:var(--mono);
+    font-size:15px;
+    background:#fffdf8;
+  }
+  table.sheet th, table.sheet td{
+    border:1.5px solid var(--line);
+    padding:10px 14px;
+    text-align:left;
+    white-space:nowrap;
+  }
+  table.sheet thead th{
+    background:var(--ink);
+    color:var(--paper);
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    font-size:14px;
+    position:sticky;
+    top:0;
+    z-index:2;
+  }
+  table.sheet tbody tr:nth-child(even){ background:var(--paper-2); }
+  table.sheet tbody tr:hover{ background:#efe2c4; }
+  table.sheet td.cats{ text-align:center; }
+  table.sheet td.status-cell{ font-weight:bold; }
+  table.sheet td.status-cell.ok{ color:var(--ok); }
+  table.sheet td.status-cell.bad{ color:var(--clash); }
+  table.sheet .hh-cell{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  table.sheet .first-col{
+    position:sticky;
+    left:0;
+    background:inherit;
+    z-index:1;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Cattery Pen Planner</h1>
+  <div class="sub">9 double pens &middot; 10 single pens</div>
+  <div class="sub" id="syncStatus" style="text-align:right;">Loading&hellip;</div>
+</header>
+
+<div class="layout">
+
+  <div class="panel">
+    <h2>New Booking</h2>
+    <label for="household">Household / cat name</label>
+    <input type="text" id="household" placeholder="e.g. Smith family, or 'Whiskers'">
+
+    <label for="catCount">Number of cats (sharing one household)</label>
+    <input type="number" id="catCount" min="1" max="20" value="1" step="1">
+    <div style="font-family:var(--mono);font-weight:600;font-size:14px;color:#3f3a30;margin-top:6px;line-height:1.5;">
+      1 cat = single pen &middot; 2 cats = one double pen &middot; 3+ cats = split across multiple double pens (2 per pen)
+    </div>
+
+    <div class="row2">
+      <div>
+        <label for="startDate">Arrival</label>
+        <input type="date" id="startDate">
+      </div>
+      <div>
+        <label for="endDate">Departure</label>
+        <input type="date" id="endDate">
+      </div>
+    </div>
+
+    <label for="pickupTime">Pick-up time <span style="text-transform:none;letter-spacing:0;">(optional)</span></label>
+    <select id="pickupTime">
+      <option value="">Not specified</option>
+      <option value="AM">AM</option>
+      <option value="PM">PM</option>
+    </select>
+
+    <label for="preferredPen">Preferred pen <span style="text-transform:none;letter-spacing:0;">(optional)</span></label>
+    <select id="preferredPen">
+      <option value="">No preference</option>
+    </select>
+
+    <div id="addError"></div>
+
+    <div class="actions">
+      <button id="addBtn">Add booking</button>
+    </div>
+    <div class="actions">
+      <button id="runBtn">Re-check schedule</button>
+      <button id="clearBtn" class="secondary">Clear all</button>
+    </div>
+
+    <div class="booking-list" id="bookingList"></div>
+  </div>
+
+  <div class="main">
+    <div class="summary-bar" id="summaryBar"></div>
+    <div id="unplacedArea"></div>
+    <div id="schedArea"></div>
+    <div id="sheetArea"></div>
+  </div>
+
+</div>
+
+<script>
+// ---------- State ----------
+let bookings = []; // {id, household, cats, start, end, color, assignedPens: ['1','7',...], fullyScheduled}
+let nextId = 1;
+
+const DOUBLE_COUNT = 9;
+const SINGLE_COUNT = 10;
+const pens = [];
+for(let i=1;i<=DOUBLE_COUNT;i++) pens.push({id:String(i), type:'double', capacity:2});
+for(let i=DOUBLE_COUNT+1;i<=DOUBLE_COUNT+SINGLE_COUNT;i++) pens.push({id:String(i), type:'single', capacity:1});
+
+const PALETTE = ['#5c6b4f','#b5562f','#c79a3d','#3f4a37','#7a5c3e','#8a4f6b','#2f6b6b','#a8392a','#5c4f8a','#6b7a4f'];
+const householdColor = new Map();
+function colorFor(household){
+  if(!householdColor.has(household)){
+    householdColor.set(household, PALETTE[householdColor.size % PALETTE.length]);
+  }
+  return householdColor.get(household);
+}
+
+// ---------- Helpers ----------
+function parseDate(s){ return new Date(s+'T00:00:00'); }
+function fmt(d){
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
+}
+function overlaps(aStart,aEnd,bStart,bEnd){
+  return aStart < bEnd && bStart < aEnd; // half-open [start,end)
+}
+function daysBetween(a,b){
+  return Math.round((b-a)/86400000);
+}
+
+function populatePenDropdown(){
+  const sel = document.getElementById('preferredPen');
+  const doubles = pens.filter(p=>p.type==='double');
+  const singles = pens.filter(p=>p.type==='single');
+  let html = '<option value="">No preference</option>';
+  html += '<optgroup label="Double pens">' + doubles.map(p=>`<option value="${p.id}">Pen ${p.id} (double)</option>`).join('') + '</optgroup>';
+  html += '<optgroup label="Single pens">' + singles.map(p=>`<option value="${p.id}">Pen ${p.id} (single)</option>`).join('') + '</optgroup>';
+  sel.innerHTML = html;
+}
+populatePenDropdown();
+
+// ---------- Shared persistence ----------
+// All bookings are stored under one shared key so everyone who opens this
+// planner sees and edits the same data. "shared:true" means it is NOT
+// private to you — anyone with this artifact can view and change it.
+const STORAGE_KEY = 'bookings';
+const SYNC_POLL_MS = 5000;
+let saving = false;
+let lastSavedJSON = '';
+
+function setSyncStatus(text){
+  const el = document.getElementById('syncStatus');
+  if(el) el.textContent = text;
+}
+
+function serializeBookings(){
+  return bookings.map(b=>({
+    id: b.id,
+    household: b.household,
+    cats: b.cats,
+    start: b.start.toISOString().slice(0,10),
+    end: b.end.toISOString().slice(0,10),
+    pickupTime: b.pickupTime,
+    preferredPen: b.preferredPen,
+    color: b.color
+  }));
+}
+
+function deserializeBookings(raw){
+  return raw.map(b=>({
+    id: b.id,
+    household: b.household,
+    cats: b.cats,
+    start: parseDate(b.start),
+    end: parseDate(b.end),
+    pickupTime: b.pickupTime,
+    preferredPen: b.preferredPen,
+    color: b.color,
+    assignedPens: []
+  }));
+}
+
+async function saveBookings(){
+  try{
+    saving = true;
+    setSyncStatus('Saving\u2026');
+    const payload = JSON.stringify(serializeBookings());
+    await window.storage.set(STORAGE_KEY, payload, true);
+    lastSavedJSON = payload;
+    setSyncStatus('Saved \u00b7 shared with everyone \u00b7 ' + new Date().toLocaleTimeString());
+  }catch(err){
+    console.error('Save failed:', err);
+    setSyncStatus('Could not save \u2014 check your connection and try again.');
+  }finally{
+    saving = false;
+  }
+}
+
+async function loadBookingsFromStorage({silent}={}){
+  try{
+    if(!silent) setSyncStatus('Loading\u2026');
+    const result = await window.storage.get(STORAGE_KEY, true);
+    const json = result ? result.value : '[]';
+    if(json === lastSavedJSON) { if(!silent) setSyncStatus('Up to date \u00b7 shared with everyone'); return; }
+    const raw = JSON.parse(json || '[]');
+    bookings = deserializeBookings(raw);
+    householdColor.clear();
+    bookings.forEach(b=> householdColor.set(b.household, b.color));
+    nextId = bookings.reduce((max,b)=>Math.max(max,b.id),0) + 1;
+    lastSavedJSON = json;
+    runScheduler(); // also re-renders
+    setSyncStatus('Up to date \u00b7 shared with everyone \u00b7 ' + new Date().toLocaleTimeString());
+  }catch(err){
+    // No data saved yet is expected on first-ever use.
+    if(!silent) setSyncStatus('No shared data yet \u2014 add a booking to get started.');
+    bookings = [];
+    nextId = 1;
+  }
+}
+
+// Before any change is saved, check whether the shared data has moved on
+// since we last synced (i.e. someone else saved in the meantime). If so,
+// ask the person whether to load those changes first or overwrite them.
+// Returns true = go ahead and save the pending local change.
+// Returns false = the pending change was abandoned because we just loaded
+// someone else's newer version instead.
+async function resolveConflictIfAny(){
+  let remoteJSON = '[]';
+  try{
+    const result = await window.storage.get(STORAGE_KEY, true);
+    remoteJSON = result ? result.value : '[]';
+  }catch(err){
+    return true; // nothing saved yet, or can't check right now — nothing to conflict with
+  }
+  if(remoteJSON === lastSavedJSON) return true; // no one else has changed anything
+
+  const keepMine = !confirm(
+    'Someone else just updated the shared bookings.\n\n' +
+    'Click OK to load their latest version now (you can then redo your change).\n' +
+    'Click Cancel to save your change anyway, overwriting theirs.'
+  );
+  if(keepMine) return true; // Cancel = overwrite with local change
+
+  const raw = JSON.parse(remoteJSON || '[]');
+  bookings = deserializeBookings(raw);
+  householdColor.clear();
+  bookings.forEach(b=> householdColor.set(b.household, b.color));
+  nextId = bookings.reduce((max,b)=>Math.max(max,b.id),0) + 1;
+  lastSavedJSON = remoteJSON;
+  runScheduler();
+  setSyncStatus('Loaded their latest changes \u00b7 ' + new Date().toLocaleTimeString());
+  return false;
+}
+
+// Load on start, then poll periodically so everyone stays in sync without
+// needing to refresh the page manually. Skipped while a save is in flight.
+loadBookingsFromStorage().then(()=>{
+  setInterval(()=>{ if(!saving) loadBookingsFromStorage({silent:true}); }, SYNC_POLL_MS);
+});
+
+// ---------- Add booking ----------
+document.getElementById('addBtn').addEventListener('click', async ()=>{
+  const household = document.getElementById('household').value.trim();
+  const cats = parseInt(document.getElementById('catCount').value,10);
+  const startStr = document.getElementById('startDate').value;
+  const endStr = document.getElementById('endDate').value;
+  const pickupTime = document.getElementById('pickupTime').value;
+  const preferredPen = document.getElementById('preferredPen').value || null;
+  const errEl = document.getElementById('addError');
+  errEl.textContent = '';
+
+  if(!household){ errEl.textContent = 'Enter a household / cat name.'; return; }
+  if(!cats || cats<1){ errEl.textContent = 'Enter a valid number of cats (1 or more).'; return; }
+  if(!startStr || !endStr){ errEl.textContent = 'Enter both arrival and departure dates.'; return; }
+  const start = parseDate(startStr), end = parseDate(endStr);
+  if(end <= start){ errEl.textContent = 'Departure must be after arrival.'; return; }
+
+  const proceed = await resolveConflictIfAny();
+  if(!proceed){
+    errEl.textContent = 'Loaded the latest shared bookings \u2014 add your booking again to include it.';
+    return;
+  }
+
+  bookings.push({
+    id: nextId++,
+    household, cats,
+    start, end,
+    pickupTime,
+    preferredPen,
+    color: colorFor(household),
+    assignedPens: []
+  });
+
+  document.getElementById('household').value = '';
+  runScheduler();
+  await saveBookings();
+});
+
+document.getElementById('clearBtn').addEventListener('click', async ()=>{
+  if(bookings.length && !confirm('Remove all bookings? This clears the shared list for everyone.')) return;
+  const proceed = await resolveConflictIfAny();
+  if(!proceed) return; // just loaded someone else's newer version instead of clearing it
+  bookings = [];
+  runScheduler();
+  await saveBookings();
+});
+
+async function deleteBooking(id){
+  const proceed = await resolveConflictIfAny();
+  if(!proceed) return; // just loaded someone else's newer version; re-click delete if still needed
+  bookings = bookings.filter(b=>b.id!==id);
+  runScheduler();
+  await saveBookings();
+}
+
+// ---------- Scheduler ----------
+function computeUnits(booking){
+  // Splits a booking into pen-sized units.
+  // 1 cat -> one unit, prefers a single pen (falls back to a double).
+  // 2 cats -> one unit, needs exactly one double pen.
+  // 3+ cats -> split into groups of 2 (last group may be 1), each forced into its own double pen.
+  const units = [];
+  if(booking.cats <= 2){
+    units.push({booking, size:booking.cats, forceDouble: booking.cats===2, part:1, parts:1});
+  } else {
+    let remaining = booking.cats;
+    let part = 1;
+    const parts = Math.ceil(booking.cats/2);
+    while(remaining>0){
+      const size = Math.min(2, remaining);
+      units.push({booking, size, forceDouble:true, part, parts});
+      remaining -= size;
+      part++;
+    }
+  }
+  return units;
+}
+
+function runScheduler(){
+  // reset
+  bookings.forEach(b=>b.assignedPens=[]);
+
+  // occupancy[penId] = list of placed units {household, start, end, size}
+  const occupancy = {};
+  pens.forEach(p=>occupancy[p.id]=[]);
+
+  function canPlace(pen, unit){
+    if(unit.size > pen.capacity) return false;
+    if(unit.forceDouble && pen.type!=='double') return false;
+    const existing = occupancy[pen.id].filter(o=>overlaps(o.start,o.end,unit.booking.start,unit.booking.end));
+    if(existing.length===0) return true;
+    if(pen.type==='single') return false; // capacity 1, already occupied for this period
+    // double pen: all overlapping occupants must be same household, and total cats must fit
+    const sameHousehold = existing.every(o=>o.household===unit.booking.household);
+    if(!sameHousehold) return false;
+    const usedCats = existing.reduce((sum,o)=>sum+o.size,0);
+    return usedCats + unit.size <= pen.capacity;
+  }
+
+  // Flatten all bookings into placement units
+  let allUnits = [];
+  bookings.forEach(b=> allUnits = allUnits.concat(computeUnits(b)));
+
+  // Order: forced-double units first (grouped by booking so a booking's pens are
+  // assigned back-to-back, helping them land on adjacent numbers), then by start date;
+  // single/either-type units after, largest first.
+  const order = [...allUnits].sort((a,b)=>{
+    if((b.forceDouble?1:0) !== (a.forceDouble?1:0)) return (b.forceDouble?1:0)-(a.forceDouble?1:0);
+    if(a.forceDouble && b.forceDouble){
+      if(a.booking.start - b.booking.start !==0) return a.booking.start-b.booking.start;
+      if(a.booking.id !== b.booking.id) return a.booking.id-b.booking.id;
+      return a.part-b.part;
+    }
+    if(b.size!==a.size) return b.size-a.size;
+    if(a.booking.start - b.booking.start !==0) return a.booking.start-b.booking.start;
+    return (b.booking.end-b.booking.start)-(a.booking.end-a.booking.start);
+  });
+
+  let attempts = 0;
+  const MAX_ATTEMPTS = 200000;
+  const assigned = new Array(order.length).fill(null);
+
+  // Tracks which pens each booking currently has committed, so later units
+  // of the same booking (3+ cats) can prefer a numerically adjacent double pen.
+  const bookingAssignedPens = {};
+
+  function candidatePens(unit){
+    let list;
+    if(unit.forceDouble){
+      list = pens.filter(p=>p.type==='double');
+      const already = bookingAssignedPens[unit.booking.id];
+      if(already && already.length){
+        list = [...list].sort((a,b)=>{
+          const da = Math.min(...already.map(id=>Math.abs(Number(a.id)-Number(id))));
+          const db = Math.min(...already.map(id=>Math.abs(Number(b.id)-Number(id))));
+          return da-db;
+        });
+      }
+    } else {
+      const exact = pens.filter(p => p.capacity === unit.size);
+      const fallback = pens.filter(p => p.capacity > unit.size);
+      list = [...exact, ...fallback];
+    }
+    // Honour a preferred pen (best-effort, only for the first unit of a booking)
+    const pref = unit.booking.preferredPen;
+    if(pref && unit.part===1){
+      const prefPen = list.find(p=>p.id===pref);
+      if(prefPen){
+        list = [prefPen, ...list.filter(p=>p.id!==pref)];
+      }
+    }
+    return list;
+  }
+
+  function backtrack(i){
+    if(i>=order.length) return true;
+    attempts++;
+    if(attempts>MAX_ATTEMPTS) return false;
+    const unit = order[i];
+    const cands = candidatePens(unit);
+    for(const pen of cands){
+      if(canPlace(pen, unit)){
+        occupancy[pen.id].push({household:unit.booking.household, start:unit.booking.start, end:unit.booking.end, size:unit.size});
+        assigned[i] = pen.id;
+        (bookingAssignedPens[unit.booking.id] = bookingAssignedPens[unit.booking.id] || []).push(pen.id);
+        if(backtrack(i+1)) return true;
+        occupancy[pen.id].pop();
+        assigned[i] = null;
+        bookingAssignedPens[unit.booking.id].pop();
+      }
+    }
+    return false;
+  }
+
+  backtrack(0);
+
+  order.forEach((unit,i)=>{
+    if(assigned[i]){
+      unit.booking.assignedPens.push(assigned[i]);
+    }
+  });
+
+  // Greedy fallback for any units still unassigned
+  order.forEach((unit,i)=>{
+    if(assigned[i]) return;
+    const cands = candidatePens(unit);
+    for(const pen of cands){
+      if(canPlace(pen, unit)){
+        occupancy[pen.id].push({household:unit.booking.household, start:unit.booking.start, end:unit.booking.end, size:unit.size});
+        unit.booking.assignedPens.push(pen.id);
+        assigned[i] = pen.id;
+        (bookingAssignedPens[unit.booking.id] = bookingAssignedPens[unit.booking.id] || []).push(pen.id);
+        break;
+      }
+    }
+  });
+
+  // A booking is only "fully scheduled" if every one of its units found a pen
+  bookings.forEach(b=>{
+    const unitCount = computeUnits(b).length;
+    if(b.assignedPens.length < unitCount) b.assignedPens = b.assignedPens.length ? b.assignedPens : [];
+    // mark partial placements as unscheduled overall (clearer for the user)
+    if(b.assignedPens.length < unitCount) b.fullyScheduled = false;
+    else b.fullyScheduled = true;
+  });
+
+  render();
+}
+
+document.getElementById('runBtn').addEventListener('click', runScheduler);
+
+// ---------- Rendering ----------
+function render(){
+  renderBookingList();
+  renderSummary();
+  renderUnplaced();
+  renderSchedule();
+  renderSheet();
+}
+
+function renderBookingList(){
+  const el = document.getElementById('bookingList');
+  if(bookings.length===0){
+    el.innerHTML = '<div class="empty-note">No bookings yet. Add one above.</div>';
+    return;
+  }
+  const sorted = [...bookings].sort((a,b)=>a.start-b.start);
+  el.innerHTML = sorted.map(b=>{
+    const placed = b.fullyScheduled && b.assignedPens.length>0;
+    const penLabel = b.assignedPens.length ? 'Pen' + (b.assignedPens.length>1?'s ':' ') + [...b.assignedPens].sort((x,y)=>x-y).join(', ') : '';
+    const prefNote = b.preferredPen ? `<div class="dates">Preferred: Pen ${b.preferredPen}</div>` : '';
+    return `<div class="booking-card">
+      <button class="del" onclick="deleteBooking(${b.id})" title="Remove">&times;</button>
+      <div class="top"><span><span class="swatch" style="background:${b.color}"></span>${escapeHtml(b.household)}</span><span>${b.cats} cat${b.cats>1?'s':''}</span></div>
+      <div class="dates">${fmt(b.start)} &rarr; ${fmt(b.end)}${b.pickupTime ? ' &middot; pick-up ' + b.pickupTime : ''}</div>
+      ${prefNote}
+      <div class="status ${placed?'placed':'unplaced'}">${placed ? penLabel : (b.assignedPens.length ? 'Partially scheduled (' + penLabel + ')' : 'Not yet scheduled')}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderSummary(){
+  const el = document.getElementById('summaryBar');
+  const total = bookings.length;
+  const placed = bookings.filter(b=>b.fullyScheduled && b.assignedPens.length>0).length;
+  const unplaced = total - placed;
+  el.innerHTML = `
+    <div class="chip">Total bookings: ${total}</div>
+    <div class="chip">Scheduled: ${placed}</div>
+    <div class="chip ${unplaced>0?'clash':''}">Unscheduled: ${unplaced}</div>
+  `;
+}
+
+function renderUnplaced(){
+  const el = document.getElementById('unplacedArea');
+  const unplaced = bookings.filter(b=>!(b.fullyScheduled && b.assignedPens.length>0));
+  if(bookings.length===0 || unplaced.length===0){ el.innerHTML=''; return; }
+  el.innerHTML = `<div class="unplaced-box">
+    <h3>Could not be fully scheduled (${unplaced.length})</h3>
+    <ul>${unplaced.map(b=>{
+      const pensNeeded = computeUnits(b).length;
+      return `<li>${escapeHtml(b.household)} &mdash; ${b.cats} cat${b.cats>1?'s':''} (needs ${pensNeeded} double pen${pensNeeded>1?'s':''}), ${fmt(b.start)} &rarr; ${fmt(b.end)}</li>`;
+    }).join('')}</ul>
+    <div style="margin-top:8px;">No pen combination satisfies capacity and household rules for this date range. Try shifting dates, or note that groups of 3+ cats need that many double pens free at once (2 cats per pen).</div>
+  </div>`;
+}
+
+function renderSchedule(){
+  const el = document.getElementById('schedArea');
+  if(bookings.length===0){
+    el.innerHTML = '<div class="empty-note">Add a booking to see the pen plan — it schedules automatically.</div>';
+    return;
+  }
+  const placedBookings = bookings.filter(b=>b.assignedPens.length>0);
+  if(placedBookings.length===0){
+    el.innerHTML = '<div class="empty-note">No bookings could be placed yet.</div>';
+    return;
+  }
+
+  const minDate = new Date(Math.min(...bookings.map(b=>b.start)));
+  const maxDate = new Date(Math.max(...bookings.map(b=>b.end)));
+  const totalDays = Math.max(1, daysBetween(minDate, maxDate));
+
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  // axis marks roughly every ~ totalDays/8 days
+  const step = Math.max(1, Math.round(totalDays/8));
+  let axisMarks = '';
+  for(let d=0; d<=totalDays; d+=step){
+    const date = new Date(minDate.getTime() + d*86400000);
+    axisMarks += `<div class="axis-mark" style="left:${(d/totalDays)*100}%">${fmt(date)}</div>`;
+  }
+
+  function penRows(type, label){
+    const list = pens.filter(p=>p.type===type);
+    const rows = list.map(p=>{
+      const segs = placedBookings.filter(b=>b.assignedPens.includes(p.id)).map(b=>{
+        const left = (daysBetween(minDate,b.start)/totalDays)*100;
+        const width = (daysBetween(b.start,b.end)/totalDays)*100;
+        const splitNote = b.assignedPens.length>1 ? ` &mdash; split across pens ${[...b.assignedPens].sort((x,y)=>x-y).join(', ')}` : '';
+        const isFuture = b.start > today;
+        const bg = isFuture
+          ? `repeating-linear-gradient(45deg, ${b.color} 0, ${b.color} 5px, #fffdf8 5px, #fffdf8 10px)`
+          : b.color;
+        const statusNote = isFuture ? ' &mdash; not checked in yet' : '';
+        return `<div class="seg${isFuture?' seg-future':''}" style="left:${left}%;width:${width}%;background:${bg}" title="${escapeHtml(b.household)} (${b.cats} cat${b.cats>1?'s':''}) ${fmt(b.start)}-${fmt(b.end)}${splitNote}${statusNote}">${escapeHtml(b.household)}</div>`;
+      }).join('');
+      return `<div class="pen-label">${p.id}</div><div class="pen-track" style="--days:${totalDays}">${segs}</div>`;
+    }).join('');
+    return `<div class="pen-section"><h2>${label}</h2><div class="pen-grid">${rows}</div></div>`;
+  }
+
+  el.innerHTML = `
+    <div class="timeline-axis"><div></div><div class="axis-track">${axisMarks}</div></div>
+    <div class="legend-note">Solid = currently in the pen &nbsp;&middot;&nbsp; <span class="legend-hash"></span> Hashed = booked in, not arrived yet</div>
+    ${penRows('double','Double pens (up to 2 cats, siblings only)')}
+    ${penRows('single','Single pens (1 cat)')}
+  `;
+}
+
+function renderSheet(){
+  const el = document.getElementById('sheetArea');
+  if(bookings.length===0){ el.innerHTML=''; return; }
+
+  const sorted = [...bookings].sort((a,b)=> a.start-b.start || a.household.localeCompare(b.household));
+
+  const rows = sorted.map(b=>{
+    const nights = daysBetween(b.start,b.end);
+    const placed = b.fullyScheduled && b.assignedPens.length>0;
+    const sortedPens = [...b.assignedPens].sort((x,y)=>x-y);
+    const penTypes = [...new Set(sortedPens.map(id=>{
+      const p = pens.find(pp=>pp.id===id);
+      return p ? (p.type==='double'?'Double':'Single') : '?';
+    }))];
+    return `<tr>
+      <td class="first-col"><div class="hh-cell"><span class="swatch" style="background:${b.color}"></span>${escapeHtml(b.household)}</div></td>
+      <td class="cats">${b.cats}</td>
+      <td>${fmt(b.start)}</td>
+      <td>${fmt(b.end)}</td>
+      <td class="cats">${nights}</td>
+      <td class="cats">${b.pickupTime || '—'}</td>
+      <td>${b.preferredPen || '—'}</td>
+      <td>${sortedPens.length ? sortedPens.join(', ') : '—'}</td>
+      <td>${penTypes.length ? penTypes.join(', ') : '—'}</td>
+      <td class="status-cell ${placed?'ok':'bad'}">${placed ? 'Scheduled' : (sortedPens.length ? 'Partial' : 'Clash')}</td>
+    </tr>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="sheet-section">
+      <h2>All bookings (sheet view)</h2>
+      <div class="sheet-wrap">
+        <table class="sheet">
+          <thead>
+            <tr>
+              <th class="first-col">Household / Cat</th>
+              <th>Cats</th>
+              <th>Arrival</th>
+              <th>Departure</th>
+              <th>Nights</th>
+              <th>Pick-up</th>
+              <th>Preferred pen</th>
+              <th>Pen(s)</th>
+              <th>Pen type</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+render();
+</script>
+
+</body>
+</html>
